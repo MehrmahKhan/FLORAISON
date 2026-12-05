@@ -8,17 +8,27 @@
       "problemMatcher": []
     },
     {
+      "label": "Flutter: accept Android licences",
+      "type": "shell",
+      "command": "1..12 | ForEach-Object { 'y' } | flutter doctor --android-licenses",
+      "problemMatcher": []
+    },
+    {
       "label": "Flutter: list devices",
       "type": "shell",
       "command": "flutter devices",
-      "options": { "cwd": "${workspaceFolder}/app" },
+      "options": {
+        "cwd": "${workspaceFolder}/app"
+      },
       "problemMatcher": []
     },
     {
       "label": "Flutter: build Android APK",
       "type": "shell",
       "command": "flutter build apk --release",
-      "options": { "cwd": "${workspaceFolder}/app" },
+      "options": {
+        "cwd": "${workspaceFolder}/app"
+      },
       "problemMatcher": []
     }
   ]
