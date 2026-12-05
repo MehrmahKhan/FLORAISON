@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../routes.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_scaffold.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/common.dart';
 
@@ -21,55 +22,70 @@ class _CrossesScreenState extends State<CrossesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    bool wide = isWide(context);
+
     Widget content;
     if (_showCompare) {
-      content = _compareView();
+      content = _compareView(wide);
     } else {
-      content = _allCrossesView();
+      content = _allCrossesView(wide);
     }
 
-    return Scaffold(
-      body: SafeArea(
+    Widget tabs = _tabs();
+    if (wide) {
+      tabs = SizedBox(width: 360, child: tabs);
+    }
+
+    Widget column = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _header(context, wide),
+        const SizedBox(height: 16),
+        tabs,
+        const SizedBox(height: 18),
+        content,
+      ],
+    );
+
+    Widget body;
+    if (wide) {
+      body = SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(40, 36, 40, 24),
+        child: WidePage(child: column),
+      );
+    } else {
+      body = SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _header(context),
-              const SizedBox(height: 16),
-              _tabs(),
-              const SizedBox(height: 18),
-              content,
-            ],
-          ),
+          child: column,
         ),
-      ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-            child: PrimaryButton(
-              label: 'Export summary',
-              color: AppColors.green,
-              onPressed: () {
-                showNote(context, 'Export will be added soon.');
-              },
-            ),
-          ),
-          const FloraisonBottomNav(current: AppTab.breeding),
-        ],
+      );
+    }
+
+    return AppScaffold(
+      tab: AppTab.breeding,
+      body: body,
+      bottomAction: PrimaryButton(
+        label: 'Export summary',
+        color: AppColors.green,
+        onPressed: () {
+          showNote(context, 'Export will be added soon.');
+        },
       ),
     );
   }
 
-  Widget _header(BuildContext context) {
+  Widget _header(BuildContext context, bool wide) {
+    double titleSize = 26;
+    if (wide) {
+      titleSize = 30;
+    }
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
+        Text(
           'Cross results',
-          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+          style: TextStyle(fontSize: titleSize, fontWeight: FontWeight.w800),
         ),
         OutlinedButton.icon(
           onPressed: () {
@@ -152,7 +168,7 @@ class _CrossesScreenState extends State<CrossesScreen> {
     return cross.flowered;
   }
 
-  Widget _compareView() {
+  Widget _chartCard() {
     // Bars: one group per metric, one bar per cross inside each group.
     List<Widget> groups = [];
     List<Widget> labels = [];
@@ -217,6 +233,35 @@ class _CrossesScreenState extends State<CrossesScreen> {
       );
     }
 
+    return WhiteCard(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: chartHeight,
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Color(0xFFDAD8D0), width: 1.5)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: groups,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: labels,
+          ),
+          const SizedBox(height: 14),
+          Wrap(spacing: 18, runSpacing: 8, children: legend),
+        ],
+      ),
+    );
+  }
+
+  Widget _resultRows() {
     List<Widget> rows = [];
     for (int c = 0; c < crossResults.length; c++) {
       CrossResult cross = crossResults[c];
@@ -227,7 +272,7 @@ class _CrossesScreenState extends State<CrossesScreen> {
       }
       rows.add(
         Container(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           decoration: BoxDecoration(border: border),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -245,78 +290,89 @@ class _CrossesScreenState extends State<CrossesScreen> {
         ),
       );
     }
+    return Column(children: rows);
+  }
+
+  Widget _compareView(bool wide) {
+    if (wide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: 3, child: _chartCard()),
+          const SizedBox(width: 28),
+          Expanded(
+            flex: 2,
+            child: WhiteCard(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              child: _resultRows(),
+            ),
+          ),
+        ],
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        WhiteCard(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: chartHeight,
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Color(0xFFDAD8D0), width: 1.5)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: groups,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: labels,
-              ),
-              const SizedBox(height: 14),
-              Wrap(spacing: 18, runSpacing: 8, children: legend),
-            ],
-          ),
-        ),
+        _chartCard(),
         const SizedBox(height: 14),
-        Column(children: rows),
+        _resultRows(),
       ],
     );
   }
 
-  Widget _allCrossesView() {
+  Widget _crossCard(CrossResult cross) {
+    StatusKind kind = StatusKind.healthy;
+    if (cross.status == 'Seedlings') {
+      kind = StatusKind.bud;
+    }
+
+    return WhiteCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                cross.name,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+              StatusPill(text: cross.status, kind: kind),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Germinated ${cross.germinated}%, survived ${cross.survived}%, '
+            'flowered ${cross.flowered}%',
+            style: const TextStyle(fontSize: 13.5, color: AppColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _allCrossesView(bool wide) {
+    if (wide) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          double gap = 16;
+          double cardWidth = (constraints.maxWidth - gap) / 2;
+          List<Widget> cards = [];
+          for (int c = 0; c < crossResults.length; c++) {
+            cards.add(SizedBox(width: cardWidth, child: _crossCard(crossResults[c])));
+          }
+          return Wrap(spacing: gap, runSpacing: gap, children: cards);
+        },
+      );
+    }
+
     List<Widget> cards = [];
     for (int c = 0; c < crossResults.length; c++) {
-      CrossResult cross = crossResults[c];
-
-      StatusKind kind = StatusKind.healthy;
-      if (cross.status == 'Seedlings') {
-        kind = StatusKind.bud;
-      }
-
       cards.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: WhiteCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      cross.name,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-                    StatusPill(text: cross.status, kind: kind),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Germinated ${cross.germinated}%, survived ${cross.survived}%, '
-                  'flowered ${cross.flowered}%',
-                  style: const TextStyle(fontSize: 13.5, color: AppColors.muted),
-                ),
-              ],
-            ),
-          ),
+          child: _crossCard(crossResults[c]),
         ),
       );
     }
