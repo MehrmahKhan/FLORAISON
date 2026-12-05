@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../routes.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_scaffold.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/common.dart';
 import '../widgets/plant_art.dart';
@@ -20,81 +21,121 @@ class _HealthScreenState extends State<HealthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        color: AppColors.greenDeep,
-        child: Column(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Column(
-                children: [
-                  _topBar(context),
-                  const SizedBox(
-                    height: 210,
-                    child: Center(
-                      child: PlantSprig(
-                        width: 150,
-                        height: 200,
-                        stemColor: AppColors.leafPaler,
-                        leafColor: AppColors.leafPale,
-                        leafColorAlt: AppColors.leafPaler,
-                        showSpots: true,
-                      ),
-                    ),
-                  ),
-                ],
+    if (isWide(context)) {
+      return AppScaffold(tab: AppTab.garden, body: _wideBody(context));
+    }
+    return AppScaffold(
+      tab: AppTab.garden,
+      backgroundColor: AppColors.greenDeep,
+      body: _narrowBody(context),
+    );
+  }
+
+  Widget _sickPlant() {
+    return const PlantSprig(
+      width: 150,
+      height: 200,
+      stemColor: AppColors.leafPaler,
+      leafColor: AppColors.leafPale,
+      leafColorAlt: AppColors.leafPaler,
+      showSpots: true,
+    );
+  }
+
+  // Phone: green photo area on top, white details sheet below.
+  Widget _narrowBody(BuildContext context) {
+    return Column(
+      children: [
+        SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _topBar(context, Colors.white),
+              SizedBox(height: 210, child: Center(child: _sickPlant())),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(28),
+                topRight: Radius.circular(28),
               ),
             ),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(28),
-                    topRight: Radius.circular(28),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+              child: _details(context),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Laptop: photo panel on the left, details card on the right.
+  Widget _wideBody(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(28, 24, 40, 40),
+      child: WidePage(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _topBar(context, AppColors.ink),
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 460,
+                    decoration: BoxDecoration(
+                      color: AppColors.greenDeep,
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                    alignment: Alignment.center,
+                    child: _sickPlant(),
                   ),
                 ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-                  child: _details(context),
+                const SizedBox(width: 32),
+                Expanded(
+                  child: WhiteCard(
+                    padding: const EdgeInsets.all(32),
+                    child: _details(context),
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
         ),
       ),
-      bottomNavigationBar: const FloraisonBottomNav(current: AppTab.garden),
     );
   }
 
-  Widget _topBar(BuildContext context) {
+  Widget _topBar(BuildContext context, Color color) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
           IconButton(
             tooltip: 'Back',
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
+            icon: Icon(Icons.arrow_back_ios_new, color: color, size: 20),
             onPressed: () {
               Navigator.maybePop(context);
             },
           ),
-          const Expanded(
+          Expanded(
             child: Text(
               'Tomato',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w600),
             ),
           ),
           IconButton(
             tooltip: 'More',
-            icon: const Icon(Icons.more_horiz, color: Colors.white),
+            icon: Icon(Icons.more_horiz, color: color),
             onPressed: () {
               showNote(context, 'More options are coming soon.');
             },
@@ -201,7 +242,7 @@ class _HealthScreenState extends State<HealthScreen> {
         });
       },
       child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
+        constraints: const BoxConstraints(minHeight: 46),
         decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(color: AppColors.divider)),
         ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../routes.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_scaffold.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/common.dart';
 import '../widgets/plant_art.dart';
@@ -12,38 +13,83 @@ class IdentifyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        color: AppColors.greenDeep,
-        child: Column(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: SizedBox(
-                height: 320,
-                child: Center(child: _scanFrame()),
+    if (isWide(context)) {
+      return AppScaffold(tab: AppTab.scan, body: _wideBody(context));
+    }
+    return AppScaffold(
+      tab: AppTab.scan,
+      backgroundColor: AppColors.greenDeep,
+      body: _narrowBody(context),
+    );
+  }
+
+  // Phone: green camera area on top, white result sheet below.
+  Widget _narrowBody(BuildContext context) {
+    return Column(
+      children: [
+        SafeArea(
+          bottom: false,
+          child: SizedBox(height: 320, child: Center(child: _scanFrame())),
+        ),
+        Expanded(
+          child: Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(28),
+                topRight: Radius.circular(28),
               ),
             ),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(28),
-                    topRight: Radius.circular(28),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 26, 24, 24),
+              child: _result(context),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Laptop: camera panel on the left, result card on the right.
+  Widget _wideBody(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(40, 36, 40, 40),
+      child: WidePage(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Identify a plant',
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 460,
+                    decoration: BoxDecoration(
+                      color: AppColors.greenDeep,
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                    alignment: Alignment.center,
+                    child: _scanFrame(),
                   ),
                 ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 26, 24, 24),
-                  child: _result(context),
+                const SizedBox(width: 32),
+                Expanded(
+                  child: WhiteCard(
+                    padding: const EdgeInsets.all(32),
+                    child: _result(context),
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
         ),
       ),
-      bottomNavigationBar: const FloraisonBottomNav(current: AppTab.scan),
     );
   }
 
