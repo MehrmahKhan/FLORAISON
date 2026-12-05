@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../routes.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_scaffold.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/common.dart';
 
@@ -11,56 +12,107 @@ class GrowthScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Jasmine, planted 10 Sep',
-                style: TextStyle(fontSize: 13.5, color: AppColors.muted),
-              ),
-              const SizedBox(height: 18),
-              _stageStepper(),
-              const SizedBox(height: 26),
-              const Text(
-                'In bud',
-                style: TextStyle(fontSize: 40, fontWeight: FontWeight.w800, height: 1.05),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                '12 buds and 3 open flowers found in your last photo',
-                style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.mutedDark),
-              ),
-              const SizedBox(height: 26),
-              const Text(
-                'Timeline',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 14),
-              _timeline(),
-            ],
-          ),
+    Widget body;
+    if (isWide(context)) {
+      body = _wideBody();
+    } else {
+      body = _narrowBody();
+    }
+
+    return AppScaffold(
+      tab: AppTab.garden,
+      body: body,
+      bottomAction: PrimaryButton(
+        label: "Add today's photo",
+        color: AppColors.green,
+        onPressed: () {
+          Navigator.pushNamed(context, AppRoutes.identify);
+        },
+      ),
+    );
+  }
+
+  // Phone: everything in one column.
+  Widget _narrowBody() {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _stageSummary(40),
+            const SizedBox(height: 26),
+            _timelineTitle(),
+            const SizedBox(height: 14),
+            _timeline(),
+          ],
         ),
       ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-            child: PrimaryButton(
-              label: "Add today's photo",
-              color: AppColors.green,
-              onPressed: () {
-                Navigator.pushNamed(context, AppRoutes.identify);
-              },
+    );
+  }
+
+  // Laptop: stage on the left, timeline card on the right.
+  Widget _wideBody() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(40, 36, 40, 24),
+      child: WidePage(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: WhiteCard(
+                padding: const EdgeInsets.all(32),
+                child: _stageSummary(48),
+              ),
             ),
-          ),
-          const FloraisonBottomNav(current: AppTab.garden),
-        ],
+            const SizedBox(width: 32),
+            Expanded(
+              child: WhiteCard(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _timelineTitle(),
+                    const SizedBox(height: 18),
+                    _timeline(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _stageSummary(double titleSize) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Jasmine, planted 10 Sep',
+          style: TextStyle(fontSize: 13.5, color: AppColors.muted),
+        ),
+        const SizedBox(height: 18),
+        _stageStepper(),
+        const SizedBox(height: 26),
+        Text(
+          'In bud',
+          style: TextStyle(fontSize: titleSize, fontWeight: FontWeight.w800, height: 1.05),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          '12 buds and 3 open flowers found in your last photo',
+          style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.mutedDark),
+        ),
+      ],
+    );
+  }
+
+  Widget _timelineTitle() {
+    return const Text(
+      'Timeline',
+      style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
     );
   }
 
